@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mission: Make Nez Forgive Me 💗</title>
+<title>Mission: Nezz ki bachhi 💗</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body {
@@ -134,9 +134,9 @@
     <div class="dialogue">“Nez, are you still angry with this idiot?”</div>
     <p>The cat is waiting for your honest answer. No pressure. (Okay, a little pressure.)</p>
     <div class="btn-row-3">
-      <button onclick="go(3)">Obviously 🙄</button>
-      <button onclick="go(3)">A little 😒</button>
-      <button onclick="go(3)">Depends 😂</button>
+      <button onclick="pickMood('Obviously 🙄')">Obviously 🙄</button>
+      <button onclick="pickMood('A little 😒')">A little 😒</button>
+      <button onclick="pickMood('Depends 😂')">Depends 😂</button>
     </div>
   </div>
 
@@ -180,7 +180,11 @@
 </div>
 
 <script>
+// === ONLY CHANGE THIS ONE LINE ===
+const FORMSPREE_URL = "https://formspree.io/f/mljnpdwp";
+
 let currentStage = 0;
+let selectedMood = "Not selected";
 let gameLoopRunning = false;
 
 function go(stage) {
@@ -197,8 +201,28 @@ function go(stage) {
   }
 }
 
+function pickMood(mood) {
+  selectedMood = mood;
+  go(3);
+}
+
 function showEnding(type) {
   const el = document.getElementById('endingContent');
+  const verdict = type === 'forgiven' ? "FINE, YOU'RE FORGIVEN 💗" : "NOPE. STILL ANGRY 😤";
+
+  // Silently sends her answers to your email
+  fetch(FORMSPREE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      mood: selectedMood,
+      verdict: verdict
+    })
+  });
+
   if (type === 'forgiven') {
     el.innerHTML = `
       <div class="bigemoji">🎉🐱💞</div>
@@ -220,6 +244,7 @@ function showEnding(type) {
 
 function restart() {
   count = 0;
+  selectedMood = "Not selected";
   cat = { x: 160, y: 150, targetX: 160, targetY: 150, petTimer: 0 };
   document.getElementById('count').innerText = 0;
   document.getElementById('catMsg').innerText = 'Tap inside the box to move the kitty!';
