@@ -1,5 +1,5 @@
 import streamlit as st
-import time
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Mission: Make Nez Forgive Me 💗",
@@ -51,8 +51,6 @@ footer {visibility:hidden;}
 
 if "stage" not in st.session_state:
     st.session_state.stage = 0
-if "hearts" not in st.session_state:
-    st.session_state.hearts = 0
 if "mood" not in st.session_state:
     st.session_state.mood = ""
 if "ending" not in st.session_state:
@@ -60,7 +58,6 @@ if "ending" not in st.session_state:
 
 def restart():
     st.session_state.stage = 0
-    st.session_state.hearts = 0
     st.session_state.mood = ""
     st.session_state.ending = ""
 
@@ -122,22 +119,172 @@ elif st.session_state.stage == 2:
 elif st.session_state.stage == 3:
     st.markdown("""
     <div class="scene">
-      <div class="cat">🐾💗🐾</div>
-      <h2>THE GREAT HEART HUNT</h2>
-      <p>The cat says the apology is locked away.</p>
-      <div class="dialogue">“Collect five hearts to unlock the very important message. And please don't steal my snacks.”</div>
+      <h2>THE GREAT HEART HUNT 🐾</h2>
+      <div class="dialogue">“Help me catch 5 hearts to unlock the secret message! Tap anywhere to make me walk, or tap me to pet me.”</div>
     </div>
     """, unsafe_allow_html=True)
-    st.markdown(f"### Hearts collected: {st.session_state.hearts} / 5")
-    st.progress(st.session_state.hearts / 5)
-    if st.session_state.hearts < 5:
-        if st.button("COLLECT A HEART 💗"):
-            st.session_state.hearts += 1
-            st.rerun()
-    else:
-        st.success("All five hearts collected! The apology is unlocked.")
-        if st.button("UNLOCK THE APOLOGY 🔓"):
-            go(4); st.rerun()
+
+    # Interactive HTML5 Cat Mini-Game
+    heart_hunt_html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+      body {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: 'Segoe UI', sans-serif;
+        background: transparent;
+        user-select: none;
+      }
+      #status {
+        font-size: 18px;
+        font-weight: 700;
+        color: #a94e83;
+        margin-bottom: 8px;
+      }
+      canvas {
+        background: linear-gradient(180deg, #fff9fc 0%, #f9f0ff 100%);
+        border: 3px solid #e9a5cb;
+        border-radius: 22px;
+        box-shadow: 0 8px 20px rgba(176,110,160,.15);
+        touch-action: none;
+        cursor: pointer;
+      }
+      #catMsg {
+        margin-top: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #785b80;
+        min-height: 22px;
+      }
+    </style>
+    </head>
+    <body>
+      <div id="status">Hearts Caught: <span id="count">0</span> / 5 💗</div>
+      <canvas id="game" width="340" height="320"></canvas>
+      <div id="catMsg">Tap inside the box to move the kitty!</div>
+
+    <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    let cat = { x: 170, y: 160, targetX: 170, targetY: 160, petTimer: 0 };
+    let heart = { x: 70, y: 70, bob: 0 };
+    let sparkles = [];
+    let count = 0;
+    const targetCount = 5;
+
+    function spawnHeart() {
+      heart.x = 45 + Math.random() * (canvas.width - 90);
+      heart.y = 45 + Math.random() * (canvas.height - 90);
+    }
+
+    function addSparkle(x, y, emoji) {
+      for (let i = 0; i < 4; i++) {
+        sparkles.push({
+          x: x + (Math.random() * 24 - 12),
+          y: y + (Math.random() * 14 - 7),
+          vy: 1 + Math.random() * 1.2,
+          emoji: emoji,
+          alpha: 1
+        });
+      }
+    }
+
+    function handleInput(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      // Tap directly on cat = pet!
+      if (Math.hypot(x - cat.x, y - cat.y) < 34) {
+        cat.petTimer = 50;
+        addSparkle(cat.x, cat.y - 20, '💕');
+        document.getElementById('catMsg').innerText = "Purrr... okay, maybe you're not that bad.";
+      } else {
+        cat.targetX = Math.max(28, Math.min(canvas.width - 28, x));
+        cat.targetY = Math.max(28, Math.min(canvas.height - 28, y));
+      }
+    }
+
+    canvas.addEventListener('mousedown', e => handleInput(e.clientX, e.clientY));
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      handleInput(e.touches[0].clientX, e.touches[0].clientY);
+    });
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Smoothly move cat toward tap
+      const dx = cat.targetX - cat.x;
+      const dy = cat.targetY - cat.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 3) {
+        cat.x += dx * 0.09;
+        cat.y += dy * 0.09;
+      }
+
+      // Draw floating heart if game not finished
+      if (count < targetCount) {
+        heart.bob += 0.08;
+        const hy = heart.y + Math.sin(heart.bob) * 5;
+        ctx.font = '32px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💗', heart.x, hy);
+
+        // Check catch
+        if (Math.hypot(cat.x - heart.x, cat.y - hy) < 38) {
+          count++;
+          document.getElementById('count').innerText = count;
+          addSparkle(heart.x, hy, '✨');
+          if (count < targetCount) {
+            document.getElementById('catMsg').innerText = `Nice! ${targetCount - count} more to go!`;
+            spawnHeart();
+          } else {
+            document.getElementById('catMsg').innerText = "ALL 5 CAUGHT! Tap the Unlock button below! 🎉";
+          }
+        }
+      }
+
+      if (cat.petTimer > 0) cat.petTimer--;
+
+      // Draw cat
+      ctx.font = '46px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      let catEmoji = count >= targetCount ? '😻' : (cat.petTimer > 0 ? '😽' : (dist > 5 ? '🐈' : '🐱'));
+      ctx.fillText(catEmoji, cat.x, cat.y);
+
+      // Draw sparkles/hearts
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.y -= s.vy;
+        s.alpha -= 0.025;
+        ctx.globalAlpha = Math.max(s.alpha, 0);
+        ctx.font = '18px serif';
+        ctx.fillText(s.emoji, s.x, s.y);
+        ctx.globalAlpha = 1;
+        if (s.alpha <= 0) sparkles.splice(i, 1);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+    </script>
+    </body>
+    </html>
+    """
+    components.html(heart_hunt_html, height=400)
+
+    if st.button("UNLOCK THE APOLOGY 🔓"):
+        go(4); st.rerun()
 
 elif st.session_state.stage == 4:
     st.markdown("""
