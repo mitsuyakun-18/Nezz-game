@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission: Make Nez Forgive Me 💗</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(145deg, #fff0f7 0%, #f4eaff 55%, #ffe8f1 100%);
+    color: #573d61;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 40px;
+  }
+  .container { width: 100%; max-width: 520px; }
+  .hero, .scene, .apology {
+    text-align: center;
+    border-radius: 24px;
+    padding: 22px 16px;
+    margin-bottom: 14px;
+  }
+  .hero {
+    background: rgba(255,255,255,0.82);
+    border: 2px solid #f5c8df;
+    box-shadow: 0 10px 28px rgba(176,110,160,0.13);
+  }
+  .hero h1 { color: #a94e83; font-size: 1.65rem; margin: 6px 0; }
+  .hero p { color: #785b80; font-size: 0.98rem; margin: 4px 0 0; }
+  .scene {
+    background: rgba(255,255,255,0.86);
+    border: 1px solid #efc9e4;
+  }
+  .apology {
+    background: linear-gradient(135deg,#ffe0ef,#eee2ff);
+    border: 2px dashed #d98bb9;
+  }
+  .apology h1 { color: #b54d85; margin: 6px 0; }
+  .bigemoji { font-size: 3.8rem; line-height: 1.25; }
+  .dialogue {
+    background: #fff7fb;
+    border-left: 5px solid #e9a5cb;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin: 12px 0;
+    font-size: 1rem;
+    text-align: left;
+  }
+  .progress-wrap {
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+    margin: 10px 0 4px;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #e9a5cb, #a94e83);
+    height: 100%;
+    width: 16%;
+    transition: width 0.35s ease;
+  }
+  .caption { font-size: 0.85rem; color: #785b80; text-align: center; margin-bottom: 14px; }
+  button {
+    width: 100%;
+    padding: 13px 16px;
+    margin-top: 8px;
+    border-radius: 14px;
+    border: 1px solid #e8b5d1;
+    background: #ffffff;
+    color: #8d4775;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(176,110,160,0.1);
+  }
+  button:active { transform: scale(0.98); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .btn-row-3 button { font-size: 0.88rem; padding: 12px 6px; }
+  canvas {
+    background: linear-gradient(180deg, #fff9fc 0%, #f9f0ff 100%);
+    border: 3px solid #e9a5cb;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(176,110,160,0.15);
+    touch-action: none;
+    cursor: pointer;
+    max-width: 100%;
+    display: block;
+    margin: 10px auto;
+  }
+  #catMsg { font-size: 0.95rem; font-weight: 600; color: #785b80; min-height: 22px; margin-top: 6px; }
+  #scoreLine { font-size: 1.05rem; font-weight: 700; color: #a94e83; }
+  .hidden { display: none; }
+  footer { text-align: center; opacity: 0.72; font-size: 0.85rem; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero">
+    <div class="bigemoji">🐱💗🚪</div>
+    <h1>MISSION: MAKE NEZ FORGIVE ME</h1>
+    <p>A tiny adventure. A very dramatic apology. One extremely sassy cat.</p>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="pBar"></div></div>
+  <div class="caption" id="pCap">Adventure stage 1 of 6</div>
+
+  <!-- Stage 0 -->
+  <div id="stage0" class="scene">
+    <div class="bigemoji">🌷🚪🌷</div>
+    <h2>A mysterious pink door...</h2>
+    <p>A tiny kitten is waiting outside with a message for Nez.</p>
+    <p><i>“Psst... someone has something to tell you.”</i></p>
+    <button onclick="go(1)">START THE ADVENTURE ✨</button>
+  </div>
+
+  <!-- Stage 1 -->
+  <div id="stage1" class="scene hidden">
+    <div class="bigemoji">🚪</div>
+    <h2>Knock knock...</h2>
+    <p>Someone is standing on the other side of the door.</p>
+    <div class="dialogue">🥁 *knock... knock... knock...*<br>“Nezzzz? Are you there?”</div>
+    <button onclick="go(2)">OPEN THE DOOR 🚪</button>
+  </div>
+
+  <!-- Stage 2 -->
+  <div id="stage2" class="scene hidden">
+    <div class="bigemoji">🐱</div>
+    <h2>The Official Anger Inspector</h2>
+    <div class="dialogue">“Nez, are you still angry with this idiot?”</div>
+    <p>The cat is waiting for your honest answer. No pressure. (Okay, a little pressure.)</p>
+    <div class="btn-row-3">
+      <button onclick="go(3)">Obviously 🙄</button>
+      <button onclick="go(3)">A little 😒</button>
+      <button onclick="go(3)">Depends 😂</button>
+    </div>
+  </div>
+
+  <!-- Stage 3: Interactive Cat Game -->
+  <div id="stage3" class="scene hidden">
+    <h2>THE GREAT HEART HUNT 🐾</h2>
+    <div class="dialogue">“Help me catch 5 hearts to unlock the secret message! Tap anywhere to make me walk, or tap me to pet me.”</div>
+    <div id="scoreLine">Hearts Caught: <span id="count">0</span> / 5 💗</div>
+    <canvas id="game" width="320" height="300"></canvas>
+    <div id="catMsg">Tap inside the box to move the kitty!</div>
+    <button id="unlockBtn" class="hidden" onclick="go(4)">UNLOCK THE APOLOGY 🔓</button>
+  </div>
+
+  <!-- Stage 4 -->
+  <div id="stage4" class="hidden">
+    <div class="apology">
+      <div class="bigemoji">🥹💗🐱</div>
+      <h1>SORRYYYY NEZ!!!</h1>
+      <h2>KALESHI ORAT, KYA CHAHATI HAI? 😂</h2>
+      <p><b>Okay, jokes aside...</b></p>
+      <p>I'm genuinely sorry if I upset you. You matter to me, and I hope we can laugh about this soon.</p>
+      <h2>AB TOH MAAN JAA YAAR 🥹❤️</h2>
+      <p>Signed,<br>the idiot who is trying to make things right. 🫶</p>
+    </div>
+    <div class="scene">
+      <h3>So, Nez... what's your verdict? 👀</h3>
+      <div class="btn-row">
+        <button onclick="showEnding('forgiven')">FINE, YOU'RE FORGIVEN 💗</button>
+        <button onclick="showEnding('angry')">NOPE. STILL ANGRY 😤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 5 -->
+  <div id="stage5" class="hero hidden">
+    <div id="endingContent"></div>
+    <button onclick="restart()">PLAY AGAIN 🔁</button>
+  </div>
+
+  <footer>Made with apologies, chaos and a suspicious amount of pink. 💗</footer>
+</div>
+
+<script>
+let currentStage = 0;
+let gameLoopRunning = false;
+
+function go(stage) {
+  for (let i = 0; i <= 5; i++) {
+    document.getElementById('stage' + i).classList.add('hidden');
+  }
+  document.getElementById('stage' + stage).classList.remove('hidden');
+  currentStage = stage;
+  document.getElementById('pBar').style.width = ((stage + 1) / 6 * 100) + '%';
+  document.getElementById('pCap').innerText = `Adventure stage ${stage + 1} of 6`;
+  if (stage === 3 && !gameLoopRunning) {
+    gameLoopRunning = true;
+    draw();
+  }
+}
+
+function showEnding(type) {
+  const el = document.getElementById('endingContent');
+  if (type === 'forgiven') {
+    el.innerHTML = `
+      <div class="bigemoji">🎉🐱💞</div>
+      <h1>MISSION ACCOMPLISHED!</h1>
+      <h2>NEZ HAS FORGIVEN YOU!</h2>
+      <p>The cat is celebrating. The hearts are dancing. Peace has been restored.</p>
+      <div class="bigemoji">🥳💗✨</div>`;
+  } else {
+    el.innerHTML = `
+      <div class="bigemoji">😭🐱🌧️</div>
+      <h1>MISSION NOT YET ACCOMPLISHED</h1>
+      <h2>NEZ IS STILL ANGRY.</h2>
+      <p>The cat recommends snacks, flowers, patience and another sincere apology.</p>
+      <div class="bigemoji">🍫🌷🧸</div>
+      <p><i>“Don't give up, human. Try again.”</i></p>`;
+  }
+  go(5);
+}
+
+function restart() {
+  count = 0;
+  cat = { x: 160, y: 150, targetX: 160, targetY: 150, petTimer: 0 };
+  document.getElementById('count').innerText = 0;
+  document.getElementById('catMsg').innerText = 'Tap inside the box to move the kitty!';
+  document.getElementById('unlockBtn').classList.add('hidden');
+  spawnHeart();
+  go(0);
+}
+
+// Cat Mini-Game
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let cat = { x: 160, y: 150, targetX: 160, targetY: 150, petTimer: 0 };
+let heart = { x: 70, y: 70, bob: 0 };
+let sparkles = [];
+let count = 0;
+const targetCount = 5;
+
+function spawnHeart() {
+  heart.x = 42 + Math.random() * (canvas.width - 84);
+  heart.y = 42 + Math.random() * (canvas.height - 84);
+}
+
+function addSparkle(x, y, emoji) {
+  for (let i = 0; i < 4; i++) {
+    sparkles.push({ x: x + (Math.random() * 24 - 12), y: y + (Math.random() * 14 - 7), vy: 1 + Math.random() * 1.2, emoji, alpha: 1 });
+  }
+}
+
+function handleInput(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = (clientX - rect.left) * scaleX;
+  const y = (clientY - rect.top) * scaleY;
+
+  if (Math.hypot(x - cat.x, y - cat.y) < 34) {
+    cat.petTimer = 50;
+    addSparkle(cat.x, cat.y - 20, '💕');
+    document.getElementById('catMsg').innerText = "Purrr... okay, maybe you're not that bad.";
+  } else {
+    cat.targetX = Math.max(26, Math.min(canvas.width - 26, x));
+    cat.targetY = Math.max(26, Math.min(canvas.height - 26, y));
+  }
+}
+
+canvas.addEventListener('mousedown', e => handleInput(e.clientX, e.clientY));
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  handleInput(e.touches[0].clientX, e.touches[0].clientY);
+});
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const dx = cat.targetX - cat.x;
+  const dy = cat.targetY - cat.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 3) {
+    cat.x += dx * 0.09;
+    cat.y += dy * 0.09;
+  }
+
+  if (count < targetCount) {
+    heart.bob += 0.08;
+    const hy = heart.y + Math.sin(heart.bob) * 5;
+    ctx.font = '32px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('💗', heart.x, hy);
+
+    if (Math.hypot(cat.x - heart.x, cat.y - hy) < 36) {
+      count++;
+      document.getElementById('count').innerText = count;
+      addSparkle(heart.x, hy, '✨');
+      if (count < targetCount) {
+        document.getElementById('catMsg').innerText = `Nice! ${targetCount - count} more to go!`;
+        spawnHeart();
+      } else {
+        document.getElementById('catMsg').innerText = "ALL 5 CAUGHT! Tap Unlock below! 🎉";
+        document.getElementById('unlockBtn').classList.remove('hidden');
+      }
+    }
+  }
+
+  if (cat.petTimer > 0) cat.petTimer--;
+
+  ctx.font = '44px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let catEmoji = count >= targetCount ? '😻' : (cat.petTimer > 0 ? '😽' : (dist > 5 ? '🐈' : '🐱'));
+  ctx.fillText(catEmoji, cat.x, cat.y);
+
+  for (let i = sparkles.length - 1; i >= 0; i--) {
+    const s = sparkles[i];
+    s.y -= s.vy;
+    s.alpha -= 0.025;
+    ctx.globalAlpha = Math.max(s.alpha, 0);
+    ctx.font = '18px serif';
+    ctx.fillText(s.emoji, s.x, s.y);
+    ctx.globalAlpha = 1;
+    if (s.alpha <= 0) sparkles.splice(i, 1);
+  }
+
+  requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
